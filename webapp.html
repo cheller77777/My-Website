@@ -1,0 +1,157 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f0e8">
+  <title>The Riddle Room | A game of clues</title>
+  <style>
+    :root { color-scheme: light; --ink:#21302c; --muted:#66736b; --paper:#fffdf8; --green:#255b49; --mint:#e8f1e9; --line:#e7e2d8; --gold:#e6b85b; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:28px 18px; color:var(--ink); background:#c4c4c4; font-family:ui-rounded,"Segoe UI",system-ui,-apple-system,sans-serif; }
+    .app { width:min(100%,650px); background:var(--paper); border:1px solid rgba(58,75,63,.12); border-radius:24px; padding:clamp(24px,6vw,52px); box-shadow:0 24px 70px rgba(40,53,43,.12); }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:34px; }
+    .brand { display:flex; align-items:center; gap:10px; font-size:.86rem; font-weight:750; letter-spacing:.04em; color:var(--green); }
+    .brand-mark { display:grid; place-items:center; width:36px;height:36px;border-radius:12px;background:var(--mint);font-size:19px; }
+    .score { border:1px solid var(--line); border-radius:999px; padding:8px 13px; color:var(--muted); font-size:.83rem; font-weight:650; }
+    .eyebrow { color:#7a876f; font-size:.75rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+    h1 { margin:10px 0 9px; font-family:Georgia,"Times New Roman",serif; font-size:clamp(2.3rem,8vw,3.6rem); line-height:1.06; letter-spacing:-.045em; }
+    .intro { margin:0; color:var(--muted); font-size:1rem; line-height:1.6; }
+    .riddle-box { position:relative; margin:30px 0 22px; padding:26px 24px 25px; border-radius:18px; background:var(--mint); }
+    .riddle-box:before { content:"'"; position:absolute; top:3px; right:18px; color:#c2d6c5; font:5rem Georgia,serif; line-height:1; }
+    .riddle-label { position:relative; color:var(--green); font-size:.75rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase; }
+    #riddle { position:relative; margin:12px 20px 0 0; font:clamp(1.25rem,4vw,1.65rem)/1.45 Georgia,"Times New Roman",serif; }
+    .answer-label { display:block; margin:0 0 9px; font-size:.86rem; font-weight:750; }
+    .answer-row { display:flex; gap:10px; }
+    input { min-width:0; flex:1; height:52px; padding:0 15px; border:1px solid #d9ddd5; border-radius:12px; background:white; color:var(--ink); font:inherit; outline:none; }
+    input:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(37,91,73,.12); }
+    button { border:0; border-radius:12px; padding:0 20px; background:var(--green); color:white; font:inherit; font-weight:750; cursor:pointer; transition:transform .15s,background .15s; }
+    button:hover { background:#194735; transform:translateY(-1px); }
+    button:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+    .tools { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px; }
+    .secondary { min-height:42px; padding:0 14px; border:1px solid var(--line); background:transparent; color:var(--green); font-size:.86rem; }
+    .secondary:hover { background:#f5f6f0; }
+    .hint { color:var(--muted); font-size:.82rem; }
+    #feedback { min-height:27px; margin:15px 0 0; font-size:.92rem; font-weight:700; }
+    #feedback.good { color:#23734f; } #feedback.bad { color:#a64a35; } #feedback.neutral { color:var(--muted); }
+    .progress { display:flex; gap:5px; margin-top:23px; }
+    .dot { width:8px;height:8px;border-radius:10px;background:#e4e5dc; } .dot.done { background:#6e9b78; }
+    .note { margin:16px 0 0; color:#879087; font-size:.75rem; line-height:1.5; }
+    @media(max-width:460px) { .answer-row { flex-direction:column; } .answer-row button { height:50px; } .topline { margin-bottom:27px; } }
+    :root { --ink:#182b29; --muted:#62716c; --paper:#fffefa; --green:#24594a; --mint:#edf3eb; --line:#e6e3d9; --gold:#d6a847; }
+    body { position:relative; overflow-x:hidden; background:radial-gradient(ellipse at 16% 12%,#d8d8d8 0,transparent 38%),radial-gradient(ellipse at 90% 88%,#b9b9b9 0,transparent 42%),#c4c4c4; }
+    body:before, body:after { content:"'"; position:fixed; z-index:-1; color:rgba(255,255,255,.55); font-size:clamp(3rem,10vw,8rem); text-shadow:0 0 36px rgba(255,255,255,.35); }
+    body:before { top:8%; left:9%; } body:after { content:"'"; right:10%; bottom:8%; }
+    .app { position:relative; overflow:hidden; border:1px solid rgba(255,255,255,.9); border-radius:30px; padding:clamp(25px,6vw,55px); box-shadow:0 28px 90px rgba(33,45,40,.2),0 4px 14px rgba(33,45,40,.06); }
+    .app:before { content:""; position:absolute; inset:0 0 auto; height:7px; background:linear-gradient(90deg,#285d4d,#88a67c,#e5c373,#88a67c,#285d4d); }
+    .topline { margin-bottom:40px; }
+    .brand { letter-spacing:.12em; font-size:.78rem; }
+    .brand-mark { background:#f5edda; color:#9a742e; box-shadow:inset 0 0 0 1px rgba(214,168,71,.22); }
+    .score { background:#f8f7f1; border-color:#e9e4d8; color:#52635b; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; color:#66816a; }
+    .eyebrow:before { content:""; width:20px; height:1px; background:#9eae91; }
+    h1 { font-size:clamp(2.55rem,8vw,3.9rem); }
+    .intro { max-width:440px; }
+    .riddle-box { margin-top:32px; padding:30px 28px 29px; border:1px solid #e1e9dd; background:linear-gradient(135deg,#eff5ed,#e7f0e8); box-shadow:inset 0 1px rgba(255,255,255,.9); }
+    .riddle-box:before { color:#d3dfd0; }
+    #riddle { max-width:470px; }
+    input { border-color:#d8ded5; background:#fff; box-shadow:0 2px 5px rgba(25,40,30,.025); }
+    input:focus { border-color:#658b70; box-shadow:0 0 0 4px rgba(37,91,73,.12); }
+    button { box-shadow:0 4px 10px rgba(23,64,48,.16); }
+    .secondary { box-shadow:none; }
+    .secondary:hover { border-color:#c9d6c9; background:#f1f5ef; }
+    #feedback.good { color:#26724e; } #feedback.bad { color:#a34d3b; }
+    .progress { gap:7px; }
+    .dot { width:9px; height:9px; background:#e2e5dd; }
+    .dot.done { background:#568565; box-shadow:0 0 0 3px #e4eee4; }
+    .note { border-top:1px solid #eeeae1; padding-top:13px; }
+    @media(max-width:460px) { .topline { margin-bottom:30px; } .riddle-box { padding:25px 20px; } }
+    @media(prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important; transition:none!important; } }
+    body, .app, .app * { font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive; }
+    body:before { content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.45; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='100' viewBox='0 0 120 100'%3E%3Cg fill='%23000' fill-opacity='.5' font-family='cursive' font-size='20'%3E%3Ctext x='18' y='28'%3E?%3C/text%3E%3Ctext x='76' y='68'%3E?%3C/text%3E%3Ctext x='104' y='18'%3E?%3C/text%3E%3C/g%3E%3C/svg%3E"); background-size:120px 100px; }
+    .app { z-index:1; }
+    :root { --ink:#20251f; --muted:#59645b; --paper:#f5f4ed; --green:#155b36; --mint:#e4eee3; --line:#d7dfd4; --gold:#a76ad1; }
+    body { background-color:#c4c4c4; background-image:linear-gradient(rgba(196,196,196,.42),rgba(196,196,196,.42)),url('assets/img/riddle-background.png'); background-size:cover; background-position:center; background-attachment:fixed; }
+    .app { border:1px solid rgba(21,91,54,.24); box-shadow:0 28px 90px rgba(20,49,31,.22),0 4px 14px rgba(33,45,40,.08); }
+    .app:before { background:linear-gradient(90deg,#135530,#55a44a,#a76ad1,#55a44a,#135530); }
+    .brand-mark { background:#eee4f5; color:#743aa0; box-shadow:inset 0 0 0 1px rgba(126,67,165,.24); }
+    .score { background:#f0f3eb; border-color:#d9e3d6; color:#355842; }
+    .eyebrow { color:#28663a; }
+    .eyebrow:before { background:#8cba7d; }
+    .riddle-box { border-color:#cdddc8; background:linear-gradient(135deg,#edf5e8,#dfeddf); }
+    .riddle-label { color:#1d6336; }
+    .dot.done { background:#3b8a4e; box-shadow:0 0 0 3px #e2eee0; }
+    button { background:#155b36; }
+    button:hover { background:#10472a; }
+    .secondary { color:#28583b; border-color:#d7dfd4; }
+  </style>
+</head>
+<body>
+  <main class="app" aria-labelledby="title">
+    <div class="topline"><div class="brand"><span class="brand-mark" aria-hidden="true">?</span> THE RIDDLE ROOM</div><div class="score" aria-live="polite">Solved <span id="score">0</span> / <span id="total">5</span></div></div>
+    <div class="eyebrow" id="round">Riddle 1 of 5</div>
+    <h1 id="title">Riddle me this...</h1>
+    <p class="intro">A game of clues, wit, and one very persistent question. Speak your answer or type your best guess.</p>
+    <section class="riddle-box" aria-labelledby="riddle-label"><div class="riddle-label" id="riddle-label">Your riddle</div><p id="riddle"></p></section>
+    <form id="answer-form">
+      <label class="answer-label" for="answer">What's your answer?</label>
+      <div class="answer-row"><input id="answer" name="answer" type="text" autocomplete="off" placeholder="Type your guess" aria-describedby="feedback"><button type="submit">Check answer</button></div>
+    </form>
+    <div class="tools"><button class="secondary" id="speak" type="button">Speak answer</button><button class="secondary" id="hint-button" type="button">Need a hint?</button><button class="secondary" id="next" type="button">Skip riddle</button><span class="hint" id="hint" hidden></span></div>
+    <p id="feedback" class="neutral" role="status" aria-live="polite"></p>
+    <div class="progress" id="progress" aria-label="Riddle progress"></div>
+    <p class="note" id="voice-note">Voice answers use your browser's speech recognition. If it isn't available, you can always type your answer.</p>
+  </main>
+  <script>
+    const riddles = [
+      { question:"I have keys but no locks. I have space but no room. You can enter, but you can't go outside. What am I?", answers:["keyboard","a keyboard"], hint:"You use it to type." },
+      { question:"The more you take, the more you leave behind. What are they?", answers:["footsteps","steps","footprints"], hint:"You make them when you walk." },
+      { question:"I'm tall when I'm young, and short when I'm old. What am I?", answers:["candle","a candle"], hint:"I give light and slowly melt." },
+      { question:"What has one eye but cannot see?", answers:["needle","a needle"], hint:"You might find it in a sewing kit." },
+      { question:"What gets wetter the more it dries?", answers:["towel","a towel"], hint:"You use it after a bath." }
+    ];
+    let order = riddles.map((_, i) => i).sort(() => Math.random() - .5), index = 0, score = 0, solved = new Set();
+    const $ = id => document.getElementById(id);
+    function render() {
+      const item = riddles[order[index]];
+      $("round").textContent = `Riddle ${index + 1} of ${riddles.length}`;
+      $("riddle").textContent = item.question;
+      $("score").textContent = score;
+      $("total").textContent = riddles.length;
+      $("answer").value = ""; $("hint").hidden = true;
+      $("feedback").textContent = ""; $("feedback").className = "neutral";
+      $("next").textContent = index === riddles.length - 1 ? "Start over" : "Skip riddle";
+      $("progress").replaceChildren(...riddles.map((_, i) => { const dot = document.createElement("span"); dot.className = "dot" + (solved.has(order[i]) ? " done" : ""); return dot; }));
+    }
+    function normalize(value) { return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\b(a|an|the)\b/g, " ").replace(/\s+/g, " ").trim(); }
+    $("answer-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const guess = normalize($("answer").value);
+      if (!guess) { $("feedback").textContent = "Type or say a guess first."; $("feedback").className = "bad"; return; }
+      const item = riddles[order[index]];
+      if (item.answers.some(answer => normalize(answer) === guess)) {
+        if (!solved.has(order[index])) { solved.add(order[index]); score++; }
+        $("feedback").textContent = "That's it! Great solving!"; $("feedback").className = "good"; $("score").textContent = score;
+        $("progress").children[index].classList.add("done");
+      } else { $("feedback").textContent = "Not quite. Give it another thought and try again."; $("feedback").className = "bad"; }
+    });
+    $("hint-button").addEventListener("click", () => { $("hint").textContent = riddles[order[index]].hint; $("hint").hidden = false; });
+    $("next").addEventListener("click", () => {
+      if (index === riddles.length - 1) { order = riddles.map((_, i) => i).sort(() => Math.random() - .5); index = 0; score = 0; solved.clear(); }
+      else index++;
+      render();
+    });
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      $("speak").addEventListener("click", () => {
+        const recognition = new SpeechRecognition(); recognition.lang = "en-US"; recognition.interimResults = false; recognition.maxAlternatives = 1;
+        $("feedback").textContent = "Listening' say your answer."; $("feedback").className = "neutral";
+        recognition.onresult = event => { $("answer").value = event.results[0][0].transcript; $("answer-form").requestSubmit(); };
+        recognition.onerror = () => { $("feedback").textContent = "I couldn't hear that. Try again or type your answer."; $("feedback").className = "bad"; };
+        recognition.start();
+      });
+    } else { $("speak").addEventListener("click", () => { $("feedback").textContent = "Voice recognition isn't available here. Please type your answer."; $("feedback").className = "neutral"; $("answer").focus(); }); }
+    render();
+  </script>
+</body>
+</html>
